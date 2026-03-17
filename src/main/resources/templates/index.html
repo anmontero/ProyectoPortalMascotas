@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+
+    <head th:replace="~{general/fragmentos :: head}"></head>
+
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+
+        <main class="container mt-5">
+            <div class="row">
+                <div class="col-md-10 mx-auto">
+                    <div class="card shadow">
+                        <div class="card-body p-5">
+                            <h2 class="mb-4">Bienvenido al Portal Web de Adopción de Mascotas y Venta de Accesorios</h2>
+
+                            <div class="row text-center">
+                                <div class="col-md-4 mb-3">
+                                    <div class="border rounded p-3 h-100">
+                                        <h4>Mascotas</h4>
+                                        <a th:href="@{/mascota/listado}" class="btn btn-success mt-3">Ir a mascotas</a>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <div class="border rounded p-3 h-100">
+                                        <h4>Categorías</h4>
+                                        <a th:href="@{/categoria/listado}" class="btn btn-success mt-3">Ir a categorías</a>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <div class="border rounded p-3 h-100">
+                                        <h4>Accesorios</h4>
+                                        <a th:href="@{/producto/listado}" class="btn btn-success mt-3">Ir a accesorios</a>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <div class="border rounded p-3 h-100">
+                                        <h4>Usuarios</h4>
+                                        <a th:href="@{/usuario/listado}" class="btn btn-success mt-3">Ir a usuarios</a>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <div class="border rounded p-3 h-100">
+                                        <h4>Roles</h4>
+                                        <a th:href="@{/rol/listado}" class="btn btn-success mt-3">Ir a roles</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>

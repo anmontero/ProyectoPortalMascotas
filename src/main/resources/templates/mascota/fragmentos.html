@@ -1,0 +1,256 @@
+<section th:fragment="agregar">
+    <div class='row py-4 mb-2 bg-light'>
+        <div class='col-md-1'></div>
+        <div class='col-md-3' sec:authorize="hasRole('ROLE_ADMIN')">
+            <button type="button" class="btn btn-primary"
+                    data-bs-toggle="modal" data-bs-target="#agregarMascotaModal">
+                <i class="fa-solid fa-plus"></i> [[#{mascota.agregar}]]</button>
+        </div>
+    </div>
+
+    <div class="modal fade" id="agregarMascotaModal" tabindex="-1"
+         aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">
+                        <i class="fa-solid fa-paw"></i> [[#{mascota.agregar}]]</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form th:action='@{/mascota/guardar}' th:object='${mascota}'
+                      class='was-validated' enctype="multipart/form-data" method="post">
+                    <div class="modal-body">
+                        <div class='mb-3'>
+                            <label>[[#{mascota.nombre}]]</label>
+                            <input type="text" name='nombre' class='form-control' maxlength="50" required/>
+                        </div>
+
+                        <div class='mb-3'>
+                            <label>[[#{mascota.especie}]]</label>
+                            <input type="text" name='especie' class='form-control' maxlength="30" required/>
+                        </div>
+
+                        <div class='mb-3'>
+                            <label>[[#{mascota.raza}]]</label>
+                            <input type="text" name='raza' class='form-control' maxlength="50"/>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>[[#{mascota.edad}]]</label>
+                            <input type="number" class="form-control" name="edad" min="0" required/>
+                        </div>
+
+                        <div class="mb-3">
+                            <label>[[#{mascota.descripcion}]]</label>
+                            <textarea class="form-control" name="descripcion" rows="3"></textarea>
+                        </div>
+
+                        <div class='mb-3'>
+                            <label>[[#{mascota.estado}]]</label>
+                            <input type="text" name='estado' class='form-control' maxlength="30" required/>
+                        </div>
+
+                        <div class='mb-3'>
+                            <label>[[#{mascota.activo}]]</label>
+                            <input type="checkbox" name='activo' class='form-check-input'/>
+                        </div>
+
+                        <div class='mb-3'>
+                            <label>[[#{mascota.imagen}]]</label>
+                            <input type="file" name='imagenFile' onchange='mostrarImagen(this);'
+                                   class='form-control'/>
+                            <img id='blah' src='#' alt='imagen de mascota' height="200"/>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section th:fragment="listado" class="p-3">
+    <div class="row p-3">
+        <div class="col-md-9">
+            <div class="card p-2">
+                <div class="card-header"><h4>[[#{mascota.listado}]]</h4></div>
+                <div class="card-body">
+                    <div th:if="${mascotas != null and !mascotas.empty}">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>[[#{mascota.nombre}]]</th>
+                                    <th>[[#{mascota.especie}]]</th>
+                                    <th>[[#{mascota.raza}]]</th>
+                                    <th>[[#{mascota.edad}]]</th>
+                                    <th>[[#{mascota.estado}]]</th>
+                                    <th>[[#{mascota.imagen}]]</th>
+                                    <th>[[#{mascota.activo}]]</th>
+                                    <th sec:authorize="hasRole('ROLE_ADMIN')"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="m : ${mascotas}">
+                                    <td>[[${m.idMascota}]]</td>
+                                    <td>[[${m.nombre}]]</td>
+                                    <td>[[${m.especie}]]</td>
+                                    <td>[[${m.raza}]]</td>
+                                    <td class="text-center">[[${m.edad}]]</td>
+                                    <td>[[${m.estado}]]</td>
+                                    <td><img th:src="@{${m.rutaImagen}}" alt="noData" height="75"/></td>
+                                    <td th:text="${m.activo} ? 'Activa':'Inactiva'"></td>
+                                    <td sec:authorize="hasRole('ROLE_ADMIN')">
+                                        <button type="button" class="btn btn-danger"
+                                                data-bs-toggle="modal" data-bs-target="#confirmModal"
+                                                th:data-bs-id="${m.idMascota}"
+                                                th:data-bs-descripcion="${m.nombre}">
+                                            <i class="fa-solid fa-trash"></i> [[#{accion.eliminar}]]
+                                        </button>
+                                        <a th:href="@{/mascota/modificar/}+${m.idMascota}" class="btn btn-warning">
+                                            <i class="fas fa-pencil-alt"></i> [[#{accion.actualizar}]]
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center p-2" th:if="${mascotas == null or mascotas.empty}">
+                        <span>[[#{lista.vacia}]]</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-center bg-success text-white mb-3">
+                <div class="card-body">
+                    <h3>[[#{mascota.total}]]</h3>
+                    <h4 class="fs-2"><i class="fas fa-paw"></i> [[${totalMascotas}]]</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section th:fragment="editar">
+    <div class="row">
+        <div class="col-md-2"></div>
+        <div class="col-md-8">
+            <form method="POST" th:action="@{/mascota/guardar}"
+                  th:object="${mascota}" class="was-validated" enctype="multipart/form-data">
+                <input type="hidden" name="idMascota" th:field="*{idMascota}"/>
+                <input type="hidden" name="rutaImagen" th:field="*{rutaImagen}"/>
+
+                <div class="row py-4 mb-4 bg-light">
+                    <div class="col-md-4 d-grid">
+                        <a th:href="@{/mascota/listado}" class="btn btn-primary">
+                            <i class="fas fa-arrow-left"></i> [[#{accion.regresar}]]</a>
+                    </div>
+                    <div class="col-md-4 d-grid">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-check"></i> [[#{accion.guardar}]]</button>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col">
+                        <div class="card">
+                            <div class="card-header"><h4>[[#{accion.actualizar}]]</h4></div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label>[[#{mascota.nombre}]]</label>
+                                    <input type="text" class="form-control" name="nombre" maxlength="50"
+                                           th:field="*{nombre}" required/>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label>[[#{mascota.especie}]]</label>
+                                    <input type="text" class="form-control" name="especie" maxlength="30"
+                                           th:field="*{especie}" required/>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label>[[#{mascota.raza}]]</label>
+                                    <input type="text" class="form-control" name="raza" maxlength="50"
+                                           th:field="*{raza}"/>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label>[[#{mascota.edad}]]</label>
+                                    <input type="number" class="form-control" name="edad"
+                                           th:field="*{edad}" min="0" required/>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label>[[#{mascota.descripcion}]]</label>
+                                    <textarea class="form-control" name="descripcion"
+                                              th:field="*{descripcion}" rows="3"></textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label>[[#{mascota.estado}]]</label>
+                                    <input type="text" class="form-control" name="estado" maxlength="30"
+                                           th:field="*{estado}" required/>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label>[[#{mascota.activo}]]</label>
+                                    <input class="form-check-input" type="checkbox"
+                                           name="activo" id="activo" th:field="*{activo}"/>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label>[[#{mascota.imagen}]]</label>
+                                    <input class="form-control" type="file" name="imagenFile"
+                                           onchange="mostrarImagen(this);" />
+                                    <img id="blah" th:src="@{${mascota.rutaImagen}}" alt="your image" height="200"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section th:fragment="confirmarEliminar">
+    <div class="modal fade"
+         id="confirmModal"
+         tabindex="-1"
+         aria-labelledby="modalLabel"
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered custom-modal-animation">
+            <div class="modal-content animate-slide-up">
+                <form th:action="@{/mascota/eliminar}" th:object="${mascota}" method="post">
+                    <input type="hidden" name="idMascota" id="modalId"/>
+                    <div class="modal-header bg-warning text-white">
+                        <h5 class="modal-title" id="modalLabel">
+                            <i class="fa-solid fa-circle-radiation"></i> [[#{accion.confirmar}]]
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>[[#{accion.confirmar.texto1}]] <span id="modalDescripcion"></span>?</p>
+                        <h6>[[#{accion.confirmar.texto2}]]</h6>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fa-solid fa-trash"></i> [[#{accion.eliminar}]]
+                        </button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{general/fragmentos :: head}"/>
+    <body>
+
+        <section th:fragment="agregar">
+            <div class='row py-4 mb-2 bg-light'>
+                <div class='col-md-1'></div>
+                <div class='col-md-3'>
+                    <button type="button" class="btn btn-primary"
+                            data-bs-toggle="modal" data-bs-target="#agregarDetalleModal">
+                        <i class="fa-solid fa-plus"></i> [[#{detalle.agregar}]]
+                    </button>
+                </div>
+            </div>
+
+            <div class="modal fade" id="agregarDetalleModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header bg-info text-white">
+                            <h1 class="modal-title fs-5">
+                                <i class="fa-solid fa-cart-plus"></i> [[#{detalle.agregar}]]
+                            </h1>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+
+                        <form th:action='@{/detalle/guardar}' th:object='${detalleOrden}' class='was-validated' method="post">
+                            <input type="hidden" th:field="*{ordenCompra.idOrden}"/>
+
+                            <div class="modal-body">
+                                <div class="row">
+                                    <div class='col-md-12 mb-3'>
+                                        <label>[[#{detalle.producto}]]</label>
+                                        <select class="form-select" th:field="*{producto.idProducto}" required>
+                                            <option value="">[[#{detalle.seleccioneProducto}]]</option>
+                                            <option th:each="p : ${productos}"
+                                                    th:value="${p.idProducto}"
+                                                    th:text="${p.descripcion + ' - ₡' + p.precio}">
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <div class='col-md-6 mb-3'>
+                                        <label>[[#{detalle.cantidad}]]</label>
+                                        <input type="number" class="form-control" th:field="*{cantidad}" min="1" required/>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    [[#{accion.cerrar}]]
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    [[#{accion.guardar}]]
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section th:fragment="listado" class="p-3">
+            <div class="row p-3">
+                <div class="col-md-9">
+                    <div class="card p-2 mb-3">
+                        <div class="card-header"><h4>[[#{orden.detallesOrden}]] #[[${orden.idOrden}]]</h4></div>
+                        <div class="card-body">
+                            <p><strong>[[#{orden.usuario}]]:</strong> [[${orden.usuario.nombre}]] [[${orden.usuario.apellidos}]]</p>
+                            <p><strong>[[#{orden.estado}]]:</strong> [[${orden.estado}]]</p>
+                            <p><strong>[[#{orden.total}]]:</strong> ₡[[${#numbers.formatDecimal(orden.total, 1, 'COMMA', 2, 'POINT')}]]</p>
+                            <a th:href="@{/orden/listado}" class="btn btn-primary">[[#{accion.regresar}]]</a>
+                        </div>
+                    </div>
+
+                    <div class="card p-2">
+                        <div class="card-header"><h4>[[#{detalle.listado}]]</h4></div>
+                        <div class="card-body">
+                            <div th:if="${detalles != null and !detalles.empty}">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>[[#{detalle.producto}]]</th>
+                                            <th>[[#{detalle.cantidad}]]</th>
+                                            <th>[[#{detalle.precioUnitario}]]</th>
+                                            <th>[[#{detalle.subtotal}]]</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="d : ${detalles}">
+                                            <td>[[${d.idDetalle}]]</td>
+                                            <td>[[${d.producto.descripcion}]]</td>
+                                            <td>[[${d.cantidad}]]</td>
+                                            <td>₡[[${#numbers.formatDecimal(d.precioUnitario, 1, 'COMMA', 2, 'POINT')}]]</td>
+                                            <td>₡[[${#numbers.formatDecimal(d.subtotal, 1, 'COMMA', 2, 'POINT')}]]</td>
+                                            <td>
+                                                <a th:href="@{/detalle/modificar/}+${d.idDetalle}" class="btn btn-warning btn-sm">
+                                                    [[#{accion.actualizar}]]
+                                                </a>
+                                                <button type="button" class="btn btn-danger btn-sm"
+                                                        data-bs-toggle="modal" data-bs-target="#confirmModal"
+                                                        th:data-bs-id="${d.idDetalle}"
+                                                        th:data-bs-idorden="${orden.idOrden}"
+                                                        th:data-bs-descripcion="${d.producto.descripcion}">
+                                                    [[#{accion.eliminar}]]
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="text-center p-2" th:if="${detalles == null or detalles.empty}">
+                                <span>[[#{lista.vacia}]]</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card text-center bg-success text-white mb-3">
+                        <div class="card-body">
+                            <h3>[[#{detalle.totalDetalles}]]</h3>
+                            <h4 class="fs-2"><i class="fas fa-list"></i> [[${totalDetalles}]]</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section th:fragment="editar">
+            <div class="row">
+                <div class="col-md-2"></div>
+                <div class="col-md-8">
+                    <form method="POST" th:action="@{/detalle/guardar}" th:object="${detalleOrden}" class="was-validated">
+                        <input type="hidden" th:field="*{idDetalle}"/>
+                        <input type="hidden" th:field="*{ordenCompra.idOrden}"/>
+
+                        <div class="row py-4 mb-4 bg-light">
+                            <div class="col-md-4 d-grid">
+                                <a th:href="@{/orden/detalles/}+${orden.idOrden}" class="btn btn-primary">
+                                    [[#{accion.regresar}]]
+                                </a>
+                            </div>
+                            <div class="col-md-4 d-grid">
+                                <button type="submit" class="btn btn-success">
+                                    [[#{accion.guardar}]]
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header"><h4>[[#{accion.actualizar}]]</h4></div>
+                            <div class="card-body">
+                                <div class='mb-3'>
+                                    <label>[[#{detalle.producto}]]</label>
+                                    <select class="form-select" th:field="*{producto.idProducto}" required>
+                                        <option value="">[[#{detalle.seleccioneProducto}]]</option>
+                                        <option th:each="p : ${productos}"
+                                                th:value="${p.idProducto}"
+                                                th:text="${p.descripcion + ' - ₡' + p.precio}">
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class='mb-3'>
+                                    <label>[[#{detalle.cantidad}]]</label>
+                                    <input type="number" class="form-control" th:field="*{cantidad}" min="1" required/>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section th:fragment="confirmarEliminar">
+            <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered custom-modal-animation">
+                    <div class="modal-content animate-slide-up">
+                        <form th:action="@{/detalle/eliminar}" th:object="${detalleOrden}" method="post">
+                            <input type="hidden" name="idDetalle" id="modalId"/>
+                            <input type="hidden" name="idOrden" id="modalIdOrden"/>
+                            <div class="modal-header bg-warning text-white">
+                                <h5 class="modal-title">[[#{accion.confirmar}]]</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>[[#{accion.confirmar.texto1}]] <span id="modalDescripcion"></span>?</p>
+                                <h6>[[#{accion.confirmar.texto2}]]</h6>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="submit" class="btn btn-danger">[[#{accion.eliminar}]]</button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">[[#{accion.cerrar}]]</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </body>
+</html>

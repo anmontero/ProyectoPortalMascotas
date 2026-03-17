@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head}"/>
+    <body>
+
+        <section th:fragment="agregar">
+            <div class='row py-4 mb-2 bg-light'>
+                <div class='col-md-1'></div>
+                <div class='col-md-3'>
+                    <button type="button" class="btn btn-primary"
+                            data-bs-toggle="modal" data-bs-target="#agregarSolicitudModal">
+                        <i class="fa-solid fa-plus"></i> [[#{solicitud.agregar}]]
+                    </button>
+                </div>
+            </div>
+
+            <div class="modal fade" id="agregarSolicitudModal" tabindex="-1"
+                 aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header bg-info text-white">
+                            <h1 class="modal-title fs-5" id="exampleModalLabel">
+                                <i class="fa-solid fa-file-signature"></i> [[#{solicitud.agregar}]]
+                            </h1>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+
+                        <form th:action='@{/solicitud/guardar}' th:object='${solicitud}'
+                              class='was-validated' method="post">
+                            <div class="modal-body">
+                                <div class="row">
+                                    <div class='col-md-6 mb-3'>
+                                        <label>[[#{solicitud.usuario}]]</label>
+                                        <select class="form-select" th:field="*{usuario.idUsuario}" required>
+                                            <option value="">[[#{solicitud.seleccioneUsuario}]]</option>
+                                            <option th:each="u : ${usuarios}"
+                                                    th:value="${u.idUsuario}"
+                                                    th:text="${u.nombre + ' ' + u.apellidos + ' (' + u.username + ')'}">
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <div class='col-md-6 mb-3'>
+                                        <label>[[#{solicitud.mascota}]]</label>
+                                        <select class="form-select" th:field="*{mascota.idMascota}" required>
+                                            <option value="">[[#{solicitud.seleccioneMascota}]]</option>
+                                            <option th:each="m : ${mascotas}"
+                                                    th:value="${m.idMascota}"
+                                                    th:text="${m.nombre + ' - ' + m.especie}">
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <div class='col-md-6 mb-3'>
+                                        <label>[[#{solicitud.estado}]]</label>
+                                        <select class="form-select" th:field="*{estado}" required>
+                                            <option value="Pendiente">Pendiente</option>
+                                            <option value="Aprobada">Aprobada</option>
+                                            <option value="Rechazada">Rechazada</option>
+                                        </select>
+                                    </div>
+
+                                    <div class='col-md-12 mb-3'>
+                                        <label>[[#{solicitud.comentario}]]</label>
+                                        <textarea class="form-control" th:field="*{comentario}" rows="4"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    <i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section th:fragment="listado" class="p-3">
+            <div class="row p-3">
+                <div class="col-md-9">
+                    <div class="card p-2">
+                        <div class="card-header"><h4>[[#{solicitud.listado}]]</h4></div>
+                        <div class="card-body">
+                            <div th:if="${solicitudes != null and !solicitudes.empty}">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>[[#{solicitud.usuario}]]</th>
+                                            <th>[[#{solicitud.mascota}]]</th>
+                                            <th>[[#{solicitud.fecha}]]</th>
+                                            <th>[[#{solicitud.estado}]]</th>
+                                            <th>[[#{solicitud.comentario}]]</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="s : ${solicitudes}">
+                                            <td>[[${s.idSolicitud}]]</td>
+                                            <td>[[${s.usuario.nombre}]] [[${s.usuario.apellidos}]]</td>
+                                            <td>[[${s.mascota.nombre}]]</td>
+                                            <td>[[${#temporals.format(s.fechaSolicitud, 'dd/MM/yyyy HH:mm')}]]</td>
+                                            <td>[[${s.estado}]]</td>
+                                            <td>[[${s.comentario}]]</td>
+                                            <td>
+                                                <div class="d-flex flex-wrap gap-1">
+                                                    <form th:action="@{/solicitud/aprobar}" method="post">
+                                                        <input type="hidden" name="idSolicitud" th:value="${s.idSolicitud}"/>
+                                                        <button type="submit" class="btn btn-success btn-sm">
+                                                            [[#{solicitud.aprobar}]]
+                                                        </button>
+                                                    </form>
+
+                                                    <form th:action="@{/solicitud/rechazar}" method="post">
+                                                        <input type="hidden" name="idSolicitud" th:value="${s.idSolicitud}"/>
+                                                        <button type="submit" class="btn btn-secondary btn-sm">
+                                                            [[#{solicitud.rechazar}]]
+                                                        </button>
+                                                    </form>
+
+                                                    <a th:href="@{/solicitud/modificar/}+${s.idSolicitud}" class="btn btn-warning btn-sm">
+                                                        <i class="fas fa-pencil-alt"></i> [[#{accion.actualizar}]]
+                                                    </a>
+
+                                                    <button type="button" class="btn btn-danger btn-sm"
+                                                            data-bs-toggle="modal" data-bs-target="#confirmModal"
+                                                            th:data-bs-id="${s.idSolicitud}"
+                                                            th:data-bs-descripcion="${s.usuario.username + ' - ' + s.mascota.nombre}">
+                                                        <i class="fa-solid fa-trash"></i> [[#{accion.eliminar}]]
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="text-center p-2" th:if="${solicitudes == null or solicitudes.empty}">
+                                <span>[[#{lista.vacia}]]</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card text-center bg-success text-white mb-3">
+                        <div class="card-body">
+                            <h3>[[#{solicitud.total}]]</h3>
+                            <h4 class="fs-2"><i class="fas fa-file-signature"></i> [[${totalSolicitudes}]]</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section th:fragment="editar">
+            <div class="row">
+                <div class="col-md-2"></div>
+                <div class="col-md-8">
+                    <form method="POST" th:action="@{/solicitud/guardar}" th:object="${solicitud}" class="was-validated">
+                        <input type="hidden" th:field="*{idSolicitud}"/>
+                        <input type="hidden" th:field="*{fechaSolicitud}"/>
+
+                        <div class="row py-4 mb-4 bg-light">
+                            <div class="col-md-4 d-grid">
+                                <a th:href="@{/solicitud/listado}" class="btn btn-primary">
+                                    <i class="fas fa-arrow-left"></i> [[#{accion.regresar}]]
+                                </a>
+                            </div>
+                            <div class="col-md-4 d-grid">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-check"></i> [[#{accion.guardar}]]
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header"><h4>[[#{accion.actualizar}]]</h4></div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class='col-md-6 mb-3'>
+                                        <label>[[#{solicitud.usuario}]]</label>
+                                        <select class="form-select" th:field="*{usuario.idUsuario}" required>
+                                            <option value="">[[#{solicitud.seleccioneUsuario}]]</option>
+                                            <option th:each="u : ${usuarios}"
+                                                    th:value="${u.idUsuario}"
+                                                    th:text="${u.nombre + ' ' + u.apellidos + ' (' + u.username + ')'}">
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <div class='col-md-6 mb-3'>
+                                        <label>[[#{solicitud.mascota}]]</label>
+                                        <select class="form-select" th:field="*{mascota.idMascota}" required>
+                                            <option value="">[[#{solicitud.seleccioneMascota}]]</option>
+                                            <option th:each="m : ${mascotas}"
+                                                    th:value="${m.idMascota}"
+                                                    th:text="${m.nombre + ' - ' + m.especie}">
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <div class='col-md-6 mb-3'>
+                                        <label>[[#{solicitud.estado}]]</label>
+                                        <select class="form-select" th:field="*{estado}" required>
+                                            <option value="Pendiente">Pendiente</option>
+                                            <option value="Aprobada">Aprobada</option>
+                                            <option value="Rechazada">Rechazada</option>
+                                        </select>
+                                    </div>
+
+                                    <div class='col-md-12 mb-3'>
+                                        <label>[[#{solicitud.comentario}]]</label>
+                                        <textarea class="form-control" th:field="*{comentario}" rows="4"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section th:fragment="confirmarEliminar">
+            <div class="modal fade"
+                 id="confirmModal"
+                 tabindex="-1"
+                 aria-labelledby="modalLabel"
+                 aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered custom-modal-animation">
+                    <div class="modal-content animate-slide-up">
+                        <form th:action="@{/solicitud/eliminar}" th:object="${solicitud}" method="post">
+                            <input type="hidden" name="idSolicitud" id="modalId"/>
+                            <div class="modal-header bg-warning text-white">
+                                <h5 class="modal-title" id="modalLabel">
+                                    <i class="fa-solid fa-circle-radiation"></i> [[#{accion.confirmar}]]
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>[[#{accion.confirmar.texto1}]] <span id="modalDescripcion"></span>?</p>
+                                <h6>[[#{accion.confirmar.texto2}]]</h6>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fa-solid fa-trash"></i> [[#{accion.eliminar}]]
+                                </button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    <i class="fa-solid fa-xmark"></i> [[#{accion.cerrar}]]
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </body>
+</html>
