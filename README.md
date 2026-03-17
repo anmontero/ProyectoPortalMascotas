@@ -1,1 +1,1 @@
-Proyecto PortalMascotas del curso Web y Patornes
+Proyecto PortalMascotas del curso Desarrollo de Aplicaciones Web y Patrones
