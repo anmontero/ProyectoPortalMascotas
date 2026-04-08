@@ -35,6 +35,10 @@ public class MascotaService {
 
     @Transactional
     public void save(Mascota mascota, MultipartFile imagenFile) {
+        if (mascota.getEstado() == null || mascota.getEstado().isBlank()) {
+            mascota.setEstado("Disponible");
+        }
+
         mascota = mascotaRepository.save(mascota);
 
         if (imagenFile != null && !imagenFile.isEmpty()) {
@@ -44,7 +48,7 @@ public class MascotaService {
                 mascota.setRutaImagen(rutaImagen);
                 mascotaRepository.save(mascota);
             } catch (Exception e) {
-                
+                // Si falla Firebase, la mascota igual queda guardada.
             }
         }
     }

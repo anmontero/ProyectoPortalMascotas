@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+
+        <main class="container mt-5">
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <img th:if="${mascota.rutaImagen != null and !mascota.rutaImagen.isEmpty()}"
+                             th:src="@{${mascota.rutaImagen}}"
+                             class="card-img-top"
+                             alt="imagen mascota"
+                             style="height: 400px; object-fit: cover;"/>
+                        <div class="card-body">
+                            <h2>[[${mascota.nombre}]]</h2>
+                            <p><strong>Especie:</strong> [[${mascota.especie}]]</p>
+                            <p><strong>Raza:</strong> [[${mascota.raza}]]</p>
+                            <p><strong>Edad:</strong> [[${mascota.edad}]]</p>
+                            <p><strong>Descripción:</strong> [[${mascota.descripcion}]]</p>
+
+                            <a th:href="@{/mascota/publico}" class="btn btn-primary">Regresar</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <div class="card" sec:authorize="isAuthenticated()">
+                        <div class="card-body">
+                            <h3>Solicitar adopción</h3>
+                            <form th:action="@{/solicitud/solicitar}" method="post">
+                                <input type="hidden" name="idMascota" th:value="${mascota.idMascota}"/>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Comentario</label>
+                                    <textarea name="comentario" class="form-control" rows="6"
+                                              placeholder="Escriba un comentario para su solicitud"></textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-success">Enviar solicitud</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card" sec:authorize="isAnonymous()">
+                        <div class="card-body">
+                            <h3>Solicitar adopción</h3>
+                            <p>Debe iniciar sesión para enviar una solicitud de adopción.</p>
+                            <a th:href="@{/login}" class="btn btn-success">Iniciar sesión</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>

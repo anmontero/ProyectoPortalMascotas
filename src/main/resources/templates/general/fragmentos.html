@@ -47,29 +47,76 @@
                                     [[#{plantilla.inicio}]]
                                 </a>
                             </li>
+
                             <li class="nav-item px-2">
+                                <a class="nav-link" th:href="@{/mascota/publico}">
+                                    Mascotas Disponibles
+                                </a>
+                            </li>
+
+                            <li class="nav-item px-2">
+                                <a class="nav-link" th:href="@{/producto/catalogo}">
+                                    Accesorios
+                                </a>
+                            </li>
+
+                            <li class="nav-item px-2" sec:authorize="isAuthenticated()">
+                                <a class="nav-link" th:href="@{/solicitud/mis-solicitudes}">
+                                    Mis Solicitudes
+                                </a>
+                            </li>
+
+                            <li class="nav-item px-2" sec:authorize="isAuthenticated()">
+                                <a class="nav-link" th:href="@{/orden/mis-ordenes}">
+                                    Mis Órdenes
+                                </a>
+                            </li>
+
+                            <li class="nav-item px-2" sec:authorize="isAuthenticated()">
+                                <a class="nav-link" th:href="@{/carrito/ver}">
+                                    Carrito
+                                </a>
+                            </li>
+
+                            <li class="nav-item px-2" sec:authorize="hasRole('ADMIN')">
                                 <a class="nav-link" th:href="@{/mascota/listado}">
                                     [[#{plantilla.mascotas}]]
                                 </a>
                             </li>
-                            <li class="nav-item px-2">
+
+                            <li class="nav-item px-2" sec:authorize="hasRole('ADMIN')">
                                 <a class="nav-link" th:href="@{/categoria/listado}">
                                     [[#{plantilla.categorias}]]
                                 </a>
                             </li>
-                            <li class="nav-item px-2">
+
+                            <li class="nav-item px-2" sec:authorize="hasRole('ADMIN')">
                                 <a class="nav-link" th:href="@{/producto/listado}">
                                     [[#{plantilla.productos}]]
                                 </a>
                             </li>
-                            <li class="nav-item px-2">
+
+                            <li class="nav-item px-2" sec:authorize="hasRole('ADMIN')">
                                 <a class="nav-link" th:href="@{/usuario/listado}">
                                     [[#{plantilla.usuarios}]]
                                 </a>
                             </li>
-                            <li class="nav-item px-2">
+
+                            <li class="nav-item px-2" sec:authorize="hasRole('ADMIN')">
                                 <a class="nav-link" th:href="@{/rol/listado}">
                                     [[#{plantilla.troles}]]
+                                </a>
+                            </li>
+
+                            <li class="nav-item px-2" sec:authorize="hasRole('ADMIN')">
+                                <a class="nav-link" th:href="@{/solicitud/listado}">
+                                    Solicitudes
+                                </a>
+                            </li>
+
+                            <li class="nav-item px-2" sec:authorize="hasRole('ADMIN')">
+                                <a class="nav-link" th:href="@{/orden/listado}">
+                                    Órdenes
                                 </a>
                             </li>
                         </ul>
@@ -86,9 +133,25 @@
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li><a class="dropdown-item" th:href="@{/(lang=es)}">Español</a></li>
                                     <li><a class="dropdown-item" th:href="@{/(lang=en)}">English</a></li>
-                                    <li><a class="dropdown-item" th:href="@{/(lang=fr)}">Français</a></li>
-                                    <li><a class="dropdown-item" th:href="@{/(lang=pt)}">Português</a></li>
                                 </ul>
+                            </li>
+
+                            <li class="nav-item px-2" sec:authorize="isAnonymous()">
+                                <a class="nav-link" th:href="@{/login}">Iniciar sesión</a>
+                            </li>
+
+                            <li class="nav-item px-2" sec:authorize="isAnonymous()">
+                                <a class="nav-link" th:href="@{/registro}">Registrarse</a>
+                            </li>
+
+                            <li class="nav-item px-2" sec:authorize="isAuthenticated()">
+                                <span class="nav-link" sec:authentication="name"></span>
+                            </li>
+
+                            <li class="nav-item px-2" sec:authorize="isAuthenticated()">
+                                <form th:action="@{/logout}" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-link nav-link p-0 border-0">Cerrar sesión</button>
+                                </form>
                             </li>
                         </ul>
 

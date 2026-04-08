@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import java.util.Locale;
 import java.util.Optional;
 import org.springframework.context.MessageSource;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -36,6 +37,32 @@ public class MascotaController {
         model.addAttribute("mascota", new Mascota());
         model.addAttribute("totalMascotas", mascotas.size());
         return "/mascota/listado";
+    }
+
+    @GetMapping("/publico")
+    public String publico(Model model) {
+        var mascotas = mascotaService.getMascotas(true);
+        model.addAttribute("mascotas", mascotas);
+        model.addAttribute("totalMascotas", mascotas.size());
+        return "/mascota/publico";
+    }
+
+    @GetMapping("/detalle/{idMascota}")
+    public String detalle(@PathVariable("idMascota") Integer idMascota,
+            Model model,
+            RedirectAttributes redirectAttributes,
+            Authentication authentication) {
+
+        Optional<Mascota> mascotaOpt = mascotaService.getMascota(idMascota);
+        if (mascotaOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error",
+                    messageSource.getMessage("mascota.error01", null, Locale.getDefault()));
+            return "redirect:/mascota/publico";
+        }
+
+        model.addAttribute("mascota", mascotaOpt.get());
+        model.addAttribute("usuarioAutenticado", authentication != null && authentication.isAuthenticated());
+        return "/mascota/detalle";
     }
 
     @PostMapping("/guardar")

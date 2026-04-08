@@ -24,6 +24,11 @@ public class SolicitudAdopcionService {
     }
 
     @Transactional(readOnly = true)
+    public List<SolicitudAdopcion> getSolicitudesPorUsuario(Integer idUsuario) {
+        return solicitudAdopcionRepository.findByUsuarioIdUsuarioOrderByFechaSolicitudDesc(idUsuario);
+    }
+
+    @Transactional(readOnly = true)
     public Optional<SolicitudAdopcion> getSolicitud(Integer idSolicitud) {
         return solicitudAdopcionRepository.findById(idSolicitud);
     }

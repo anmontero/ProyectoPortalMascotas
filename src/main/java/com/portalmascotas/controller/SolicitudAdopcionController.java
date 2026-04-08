@@ -1,6 +1,9 @@
 package com.portalmascotas.controller;
 
+import com.portalmascotas.domain.Mascota;
 import com.portalmascotas.domain.SolicitudAdopcion;
+import com.portalmascotas.domain.Usuario;
+import com.portalmascotas.service.CorreoService;
 import com.portalmascotas.service.MascotaService;
 import com.portalmascotas.service.SolicitudAdopcionService;
 import com.portalmascotas.service.UsuarioService;
@@ -8,6 +11,7 @@ import jakarta.validation.Valid;
 import java.util.Locale;
 import java.util.Optional;
 import org.springframework.context.MessageSource;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,15 +28,18 @@ public class SolicitudAdopcionController {
     private final SolicitudAdopcionService solicitudAdopcionService;
     private final UsuarioService usuarioService;
     private final MascotaService mascotaService;
+    private final CorreoService correoService;
     private final MessageSource messageSource;
 
     public SolicitudAdopcionController(SolicitudAdopcionService solicitudAdopcionService,
             UsuarioService usuarioService,
             MascotaService mascotaService,
+            CorreoService correoService,
             MessageSource messageSource) {
         this.solicitudAdopcionService = solicitudAdopcionService;
         this.usuarioService = usuarioService;
         this.mascotaService = mascotaService;
+        this.correoService = correoService;
         this.messageSource = messageSource;
     }
 
@@ -47,6 +54,55 @@ public class SolicitudAdopcionController {
         model.addAttribute("totalSolicitudes", solicitudes.size());
 
         return "/solicitud/listado";
+    }
+
+    @GetMapping("/mis-solicitudes")
+    public String misSolicitudes(Authentication authentication, Model model, RedirectAttributes redirectAttributes) {
+        Optional<Usuario> usuarioOpt = usuarioService.getUsuarioPorUsername(authentication.getName());
+
+        if (usuarioOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", "No se encontró el usuario autenticado.");
+            return "redirect:/";
+        }
+
+        Usuario usuario = usuarioOpt.get();
+        var solicitudes = solicitudAdopcionService.getSolicitudesPorUsuario(usuario.getIdUsuario());
+
+        model.addAttribute("solicitudes", solicitudes);
+        model.addAttribute("totalSolicitudes", solicitudes.size());
+
+        return "/solicitud/mis-solicitudes";
+    }
+
+    @PostMapping("/solicitar")
+    public String solicitar(@RequestParam Integer idMascota,
+            @RequestParam(required = false) String comentario,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+
+        Optional<Usuario> usuarioOpt = usuarioService.getUsuarioPorUsername(authentication.getName());
+        Optional<Mascota> mascotaOpt = mascotaService.getMascota(idMascota);
+
+        if (usuarioOpt.isEmpty() || mascotaOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", "No fue posible registrar la solicitud.");
+            return "redirect:/mascota/publico";
+        }
+
+        SolicitudAdopcion solicitud = new SolicitudAdopcion();
+        solicitud.setUsuario(usuarioOpt.get());
+        solicitud.setMascota(mascotaOpt.get());
+        solicitud.setComentario(comentario);
+        solicitud.setEstado("Pendiente");
+
+        solicitudAdopcionService.save(solicitud);
+
+        try {
+            correoService.enviarConfirmacionSolicitud(usuarioOpt.get(), mascotaOpt.get());
+        } catch (Exception e) {
+        }
+
+        redirectAttributes.addFlashAttribute("todoOk", "La solicitud de adopción fue registrada correctamente.");
+        return "redirect:/solicitud/mis-solicitudes";
     }
 
     @PostMapping("/guardar")

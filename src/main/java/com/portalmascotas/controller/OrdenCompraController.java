@@ -2,6 +2,7 @@ package com.portalmascotas.controller;
 
 import com.portalmascotas.domain.DetalleOrden;
 import com.portalmascotas.domain.OrdenCompra;
+import com.portalmascotas.domain.Usuario;
 import com.portalmascotas.service.DetalleOrdenService;
 import com.portalmascotas.service.OrdenCompraService;
 import com.portalmascotas.service.ProductoService;
@@ -10,6 +11,7 @@ import jakarta.validation.Valid;
 import java.util.Locale;
 import java.util.Optional;
 import org.springframework.context.MessageSource;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -48,6 +50,24 @@ public class OrdenCompraController {
         model.addAttribute("usuarios", usuarioService.getUsuarios(false));
         model.addAttribute("totalOrdenes", ordenes.size());
         return "/orden/listado";
+    }
+
+    @GetMapping("/mis-ordenes")
+    public String misOrdenes(Authentication authentication, Model model, RedirectAttributes redirectAttributes) {
+        Optional<Usuario> usuarioOpt = usuarioService.getUsuarioPorUsername(authentication.getName());
+
+        if (usuarioOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", "No se encontró el usuario autenticado.");
+            return "redirect:/";
+        }
+
+        Usuario usuario = usuarioOpt.get();
+        var ordenes = ordenCompraService.getOrdenesPorUsuario(usuario.getIdUsuario());
+
+        model.addAttribute("ordenes", ordenes);
+        model.addAttribute("totalOrdenes", ordenes.size());
+
+        return "/orden/mis-ordenes";
     }
 
     @PostMapping("/guardar")

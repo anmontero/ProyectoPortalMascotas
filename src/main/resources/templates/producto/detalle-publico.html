@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+
+        <main class="container mt-5">
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <img th:if="${producto.rutaImagen != null and !producto.rutaImagen.isEmpty()}"
+                             th:src="@{${producto.rutaImagen}}"
+                             class="card-img-top"
+                             alt="imagen producto"
+                             style="height: 400px; object-fit: cover;"/>
+                        <div class="card-body">
+                            <h2>[[${producto.descripcion}]]</h2>
+                            <p><strong>Detalle:</strong> [[${producto.detalle}]]</p>
+                            <p><strong>Precio:</strong> ₡[[${#numbers.formatDecimal(producto.precio,1,'COMMA',2,'POINT')}]]</p>
+                            <p><strong>Existencias:</strong> [[${producto.existencias}]]</p>
+                            <p><strong>Categoría:</strong> [[${producto.categoria.descripcion}]]</p>
+
+                            <a th:href="@{/producto/catalogo}" class="btn btn-primary">Regresar</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <div class="card" sec:authorize="isAuthenticated()">
+                        <div class="card-body">
+                            <h3>Agregar al carrito</h3>
+
+                            <div th:if="${producto.existencias != null and producto.existencias > 0}">
+                                <form th:action="@{/carrito/agregar}" method="post">
+                                    <input type="hidden" name="idProducto" th:value="${producto.idProducto}"/>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Cantidad</label>
+                                        <input type="number"
+                                               name="cantidad"
+                                               class="form-control"
+                                               min="1"
+                                               th:attr="max=${producto.existencias}"
+                                               value="1"
+                                               required/>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-success">Agregar al carrito</button>
+                                </form>
+                            </div>
+
+                            <div class="alert alert-warning mb-0" th:if="${producto.existencias == null or producto.existencias < 1}">
+                                Este accesorio no tiene existencias disponibles.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card" sec:authorize="isAnonymous()">
+                        <div class="card-body">
+                            <h3>Agregar al carrito</h3>
+                            <p>Debe iniciar sesión para agregar accesorios al carrito.</p>
+                            <a th:href="@{/login}" class="btn btn-success">Iniciar sesión</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>

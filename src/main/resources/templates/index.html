@@ -18,36 +18,99 @@
                             <div class="row text-center">
                                 <div class="col-md-4 mb-3">
                                     <div class="border rounded p-3 h-100">
-                                        <h4>Mascotas</h4>
-                                        <a th:href="@{/mascota/listado}" class="btn btn-success mt-3">Ir a mascotas</a>
+                                        <h4>Mascotas Disponibles</h4>
+                                        <a th:href="@{/mascota/publico}" class="btn btn-success mt-3">Ver mascotas</a>
                                     </div>
                                 </div>
 
                                 <div class="col-md-4 mb-3">
+                                    <div class="border rounded p-3 h-100">
+                                        <h4>Catálogo de Accesorios</h4>
+                                        <a th:href="@{/producto/catalogo}" class="btn btn-success mt-3">Ver accesorios</a>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-3" sec:authorize="isAnonymous()">
+                                    <div class="border rounded p-3 h-100">
+                                        <h4>Iniciar sesión</h4>
+                                        <a th:href="@{/login}" class="btn btn-success mt-3">Ingresar</a>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-3" sec:authorize="isAnonymous()">
+                                    <div class="border rounded p-3 h-100">
+                                        <h4>Registrarse</h4>
+                                        <a th:href="@{/registro}" class="btn btn-success mt-3">Crear cuenta</a>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-3" sec:authorize="isAuthenticated()">
+                                    <div class="border rounded p-3 h-100">
+                                        <h4>Mis Solicitudes</h4>
+                                        <a th:href="@{/solicitud/mis-solicitudes}" class="btn btn-success mt-3">Ver solicitudes</a>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-3" sec:authorize="isAuthenticated()">
+                                    <div class="border rounded p-3 h-100">
+                                        <h4>Mi Carrito</h4>
+                                        <a th:href="@{/carrito/ver}" class="btn btn-success mt-3">Ver carrito</a>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-3" sec:authorize="isAuthenticated()">
+                                    <div class="border rounded p-3 h-100">
+                                        <h4>Mis Órdenes</h4>
+                                        <a th:href="@{/orden/mis-ordenes}" class="btn btn-success mt-3">Ver órdenes</a>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-3" sec:authorize="hasRole('ADMIN')">
+                                    <div class="border rounded p-3 h-100">
+                                        <h4>Mascotas</h4>
+                                        <a th:href="@{/mascota/listado}" class="btn btn-success mt-3">Administrar</a>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-3" sec:authorize="hasRole('ADMIN')">
                                     <div class="border rounded p-3 h-100">
                                         <h4>Categorías</h4>
-                                        <a th:href="@{/categoria/listado}" class="btn btn-success mt-3">Ir a categorías</a>
+                                        <a th:href="@{/categoria/listado}" class="btn btn-success mt-3">Administrar</a>
                                     </div>
                                 </div>
 
-                                <div class="col-md-4 mb-3">
+                                <div class="col-md-4 mb-3" sec:authorize="hasRole('ADMIN')">
                                     <div class="border rounded p-3 h-100">
                                         <h4>Accesorios</h4>
-                                        <a th:href="@{/producto/listado}" class="btn btn-success mt-3">Ir a accesorios</a>
+                                        <a th:href="@{/producto/listado}" class="btn btn-success mt-3">Administrar</a>
                                     </div>
                                 </div>
 
-                                <div class="col-md-4 mb-3">
+                                <div class="col-md-4 mb-3" sec:authorize="hasRole('ADMIN')">
                                     <div class="border rounded p-3 h-100">
                                         <h4>Usuarios</h4>
-                                        <a th:href="@{/usuario/listado}" class="btn btn-success mt-3">Ir a usuarios</a>
+                                        <a th:href="@{/usuario/listado}" class="btn btn-success mt-3">Administrar</a>
                                     </div>
                                 </div>
 
-                                <div class="col-md-4 mb-3">
+                                <div class="col-md-4 mb-3" sec:authorize="hasRole('ADMIN')">
                                     <div class="border rounded p-3 h-100">
                                         <h4>Roles</h4>
-                                        <a th:href="@{/rol/listado}" class="btn btn-success mt-3">Ir a roles</a>
+                                        <a th:href="@{/rol/listado}" class="btn btn-success mt-3">Administrar</a>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-3" sec:authorize="hasRole('ADMIN')">
+                                    <div class="border rounded p-3 h-100">
+                                        <h4>Solicitudes</h4>
+                                        <a th:href="@{/solicitud/listado}" class="btn btn-success mt-3">Administrar</a>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 mb-3" sec:authorize="hasRole('ADMIN')">
+                                    <div class="border rounded p-3 h-100">
+                                        <h4>Órdenes</h4>
+                                        <a th:href="@{/orden/listado}" class="btn btn-success mt-3">Administrar</a>
                                     </div>
                                 </div>
                             </div>
