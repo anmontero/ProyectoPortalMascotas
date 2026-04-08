@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head th:replace="~{general/fragmentos :: head}"></head>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"></header>
+
+        <main class="container mt-5">
+            <div class="row mb-4">
+                <div class="col">
+                    <div class="card">
+                        <div class="card-body">
+                            <h2 class="mb-0">Catálogo de Accesorios</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row" th:if="${productos != null and !productos.empty}">
+                <div class="col-md-4 mb-4" th:each="p : ${productos}">
+                    <div class="card h-100">
+                        <img th:if="${p.rutaImagen != null and !p.rutaImagen.isEmpty()}"
+                             th:src="@{${p.rutaImagen}}"
+                             class="card-img-top"
+                             alt="imagen producto"
+                             style="height: 250px; object-fit: cover;"/>
+
+                        <div class="card-body">
+                            <h4 class="card-title">[[${p.descripcion}]]</h4>
+                            <p class="card-text"><strong>Precio:</strong> ₡[[${#numbers.formatDecimal(p.precio,1,'COMMA',2,'POINT')}]]</p>
+                            <p class="card-text"><strong>Existencias:</strong> [[${p.existencias}]]</p>
+
+                            <a th:href="@{/producto/detalle-publico/}+${p.idProducto}" class="btn btn-success">
+                                Ver detalle
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row" th:if="${productos == null or productos.empty}">
+                <div class="col">
+                    <div class="alert alert-info text-center">
+                        No hay accesorios disponibles en este momento.
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+    </body>
+</html>

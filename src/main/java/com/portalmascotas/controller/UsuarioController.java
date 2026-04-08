@@ -52,7 +52,7 @@ public class UsuarioController {
     public String guardar(@Valid Usuario usuario,
             BindingResult result,
             @RequestParam(required = false) Integer[] rolesSeleccionados,
-            @RequestParam MultipartFile imagenFile,
+            @RequestParam(required = false) MultipartFile imagenFile,
             Model model,
             RedirectAttributes redirectAttributes) {
 
@@ -73,20 +73,19 @@ public class UsuarioController {
         }
 
         String titulo = "todoOk";
-        String detalle = "mensaje.actualizado";
+        String detalle = messageSource.getMessage("mensaje.actualizado", null, Locale.getDefault());
 
         try {
             usuarioService.save(usuario, rolesSeleccionados, imagenFile);
         } catch (IllegalStateException e) {
             titulo = "error";
-            detalle = "usuario.error04";
+            detalle = e.getMessage();
         } catch (Exception e) {
             titulo = "error";
-            detalle = "usuario.error03";
+            detalle = "Ocurrió un error al guardar el usuario.";
         }
 
-        redirectAttributes.addFlashAttribute(titulo,
-                messageSource.getMessage(detalle, null, Locale.getDefault()));
+        redirectAttributes.addFlashAttribute(titulo, detalle);
 
         return "redirect:/usuario/listado";
     }
@@ -94,21 +93,22 @@ public class UsuarioController {
     @PostMapping("/eliminar")
     public String eliminar(@RequestParam Integer idUsuario, RedirectAttributes redirectAttributes) {
         String titulo = "todoOk";
-        String detalle = "mensaje.eliminado";
+        String detalle = messageSource.getMessage("mensaje.eliminado", null, Locale.getDefault());
+
         try {
             usuarioService.delete(idUsuario);
         } catch (IllegalArgumentException e) {
             titulo = "error";
-            detalle = "usuario.error01";
+            detalle = messageSource.getMessage("usuario.error01", null, Locale.getDefault());
         } catch (IllegalStateException e) {
             titulo = "error";
-            detalle = "usuario.error02";
+            detalle = messageSource.getMessage("usuario.error02", null, Locale.getDefault());
         } catch (Exception e) {
             titulo = "error";
-            detalle = "usuario.error03";
+            detalle = messageSource.getMessage("usuario.error03", null, Locale.getDefault());
         }
-        redirectAttributes.addFlashAttribute(titulo,
-                messageSource.getMessage(detalle, null, Locale.getDefault()));
+
+        redirectAttributes.addFlashAttribute(titulo, detalle);
         return "redirect:/usuario/listado";
     }
 
@@ -127,6 +127,8 @@ public class UsuarioController {
         List<Integer> rolesUsuarioIds = usuario.getRoles().stream()
                 .map(r -> r.getIdRol())
                 .toList();
+
+        usuario.setPassword("");
 
         model.addAttribute("usuario", usuario);
         model.addAttribute("rolesDisponibles", rolService.getRoles());

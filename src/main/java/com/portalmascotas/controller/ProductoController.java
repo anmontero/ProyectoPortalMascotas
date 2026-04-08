@@ -42,6 +42,28 @@ public class ProductoController {
         return "/producto/listado";
     }
 
+    @GetMapping("/catalogo")
+    public String catalogo(Model model) {
+        var productos = productoService.getProductos(true);
+        model.addAttribute("productos", productos);
+        model.addAttribute("totalProductos", productos.size());
+        return "/producto/catalogo";
+    }
+
+    @GetMapping("/detalle-publico/{idProducto}")
+    public String detallePublico(@PathVariable("idProducto") Integer idProducto,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+        Optional<Producto> productoOpt = productoService.getProducto(idProducto);
+        if (productoOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error",
+                    messageSource.getMessage("producto.error01", null, Locale.getDefault()));
+            return "redirect:/producto/catalogo";
+        }
+        model.addAttribute("producto", productoOpt.get());
+        return "/producto/detalle-publico";
+    }
+
     @PostMapping("/guardar")
     public String guardar(@Valid Producto producto,
             BindingResult result,

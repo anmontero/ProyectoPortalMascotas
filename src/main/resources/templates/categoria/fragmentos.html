@@ -1,157 +1,206 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
-    <head th:fragment="head">
-        <meta charset="UTF-8"/>
-        <title>Portal de Adopción y Accesorios</title>
-
-        <link rel="icon" type="image/png" sizes="16x16" href="/fav/favicon-16x16.png"/>
-        <link rel="icon" type="image/png" sizes="32x32" href="/fav/favicon-32x32.png"/>
-        <link rel="icon" type="image/png" sizes="96x96" href="/fav/favicon-96x96.png"/>
-        <link rel="icon" type="image/png" sizes="256x256" href="/fav/favicon-256x256.png"/>
-
-        <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
-        <link th:href="@{/webjars/font-awesome/css/all.min.css}" rel="stylesheet"/>
-
-        <script th:src="@{/js/rutinas.js}"></script>
-        <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
-        <script th:src="@{/webjars/popper.js/umd/popper.min.js}"></script>
-        <script th:src="@{/webjars/bootstrap/js/bootstrap.min.js}"></script>
-    </head>
+      xmlns:th="http://www.thymeleaf.org">
     <body>
-        <header th:fragment="header" class="header">
-            <nav class="navbar navbar-expand-sm navbar-dark bg-dark p-0">
-                <div class="container">
 
-                    <a th:href="@{/}" class="navbar-brand">
-                        [[#{aplicacion.titulo}]]
-                    </a>
+        <section th:fragment="agregar">
+            <div class="modal fade" id="agregarCategoria" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <form th:action="@{/categoria/guardar}" th:object="${categoria}" method="post" enctype="multipart/form-data" class="was-validated">
+                            <div class="modal-header bg-info text-white">
+                                <h5 class="modal-title">
+                                    <i class="fa-solid fa-tags"></i> Agregar Categoría
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
 
-                    <button class="navbar-toggler"
-                            type="button"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#navbarCollapse"
-                            aria-controls="navbarCollapse"
-                            aria-expanded="false"
-                            aria-label="Toggle navigation">
-                        <span class="navbar-toggler-icon"></span>
-                    </button>
+                            <div class="modal-body">
+                                <div class="mb-3">
+                                    <label class="form-label">Descripción</label>
+                                    <input type="text" th:field="*{descripcion}" class="form-control" required="true"/>
+                                </div>
 
-                    <div class="collapse navbar-collapse justify-content-between" id="navbarCollapse">
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" th:field="*{activo}"/>
+                                    <label class="form-check-label">Activo</label>
+                                </div>
 
-                        <ul class="navbar-nav">
-                            <li class="nav-item px-2">
-                                <a class="nav-link" th:href="@{/}">
-                                    [[#{plantilla.inicio}]]
-                                </a>
-                            </li>
-                            <li class="nav-item px-2">
-                                <a class="nav-link" th:href="@{/mascota/listado}">
-                                    [[#{plantilla.mascotas}]]
-                                </a>
-                            </li>
-                            <li class="nav-item px-2">
-                                <a class="nav-link" th:href="@{/categoria/listado}">
-                                    [[#{plantilla.categorias}]]
-                                </a>
-                            </li>
-                            <li class="nav-item px-2">
-                                <a class="nav-link" th:href="@{/producto/listado}">
-                                    [[#{plantilla.productos}]]
-                                </a>
-                            </li>
-                            <li class="nav-item px-2">
-                                <a class="nav-link" th:href="@{/usuario/listado}">
-                                    [[#{plantilla.usuarios}]]
-                                </a>
-                            </li>
-                            <li class="nav-item px-2">
-                                <a class="nav-link" th:href="@{/rol/listado}">
-                                    [[#{plantilla.troles}]]
-                                </a>
-                            </li>
-                            <li class="nav-item px-2">
-                                <a class="nav-link" th:href="@{/consultas/listado}">
-                                    [[#{plantilla.consultas}]]
-                                </a>
-                            </li>
-                        </ul>
+                                <div class="mb-3">
+                                    <label class="form-label">Ruta de la imagen</label>
+                                    <input type="file" name="imagenFile" class="form-control"/>
+                                </div>
 
-                        <ul class="navbar-nav">
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle"
-                                   href="#"
-                                   role="button"
-                                   data-bs-toggle="dropdown"
-                                   aria-expanded="false">
-                                    [[#{plantilla.idioma}]]
-                                </a>
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li><a class="dropdown-item" th:href="@{/(lang=es)}">Español</a></li>
-                                    <li><a class="dropdown-item" th:href="@{/(lang=en)}">English</a></li>
-                                    <li><a class="dropdown-item" th:href="@{/(lang=fr)}">Français</a></li>
-                                    <li><a class="dropdown-item" th:href="@{/(lang=pt)}">Português</a></li>
-                                </ul>
-                            </li>
-                        </ul>
+                                <div th:if="${categoria.rutaImagen != null and !categoria.rutaImagen.isEmpty()}">
+                                    <img th:src="@{${categoria.rutaImagen}}" alt="imagen de categoría" width="120"/>
+                                </div>
+                            </div>
 
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                                <button type="submit" class="btn btn-primary">Guardar</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
-            </nav>
+            </div>
+        </section>
 
-            <section id="main-header" class="py-2 bg-success text-white">
+        <section th:fragment="listado">
+            <section class="py-4 mb-4 bg-light">
                 <div class="container">
-                    <h1>
-                        <i class="fas fa-paw"></i>
-                        [[#{plantilla.suTienda}]]
-                    </h1>
-                </div>
-            </section>
-        </header>
-
-        <footer th:fragment="footer" class="p-2 mt-5 bg-info text-white">
-            <p class="lead text-center">
-                [[#{plantilla.derechos}]] &copy;
-            </p>
-        </footer>
-
-        <section th:fragment="mostrarToast">
-            <div aria-live="polite" aria-atomic="true"
-                 class="position-fixed top-50 start-50 translate-middle" style="z-index: 1080;">
-                <div th:if="${error}" class="toast show"
-                     role="alert"
-                     aria-live="assertive"
-                     aria-atomic="true"
-                     data-bs-autohide="true">
-                    <div class="toast-header text-white bg-danger">
-                        <i class="fa-solid fa-bomb"></i> <strong clas=me-auto> [[#{error}]]</strong>
-                    </div>
-                    <div class="toast-body">
-                        <p>[[${error}]]</p>
-                        <div class="mt-2 pt-2 border-top text-center">
-                            <button type="button" class="btn btn-secondary btn-sm"
-                                    data-bs-dismiss="toast">[[#{accion.cerrar}]]</button>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <button type="button" class="btn btn-primary btn-block" data-bs-toggle="modal" data-bs-target="#agregarCategoria">
+                                <i class="fas fa-plus"></i> Agregar Categoría
+                            </button>
                         </div>
                     </div>
                 </div>
-                <div th:if="${todoOk}" class="toast show"
-                     role="status"
-                     aria-live="polite"
-                     aria-atomic="true"
-                     data-bs-autohide="true">
-                    <div class="toast-header text-white bg-success">
-                        <i class="fa-solid fa-square-check"></i> <strong clas=me-auto> [[#{atencion}]]</strong>
+            </section>
+
+            <section id="categorias">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-md-9">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h4>Listado de Categorías</h4>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-striped table-hover" th:if="${categorias != null and !categorias.empty}">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Descripción</th>
+                                                <th>Activo</th>
+                                                <th></th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr th:each="c : ${categorias}">
+                                                <td>[[${c.idCategoria}]]</td>
+                                                <td>[[${c.descripcion}]]</td>
+                                                <td>[[${c.activo} ? 'Sí' : 'No']]</td>
+                                                <td>
+                                                    <a th:href="@{/categoria/modificar/}+${c.idCategoria}" class="btn btn-warning btn-sm">
+                                                        Editar
+                                                    </a>
+                                                </td>
+                                                <td>
+                                                    <a th:href="@{/categoria/eliminar(idCategoria=${c.idCategoria})}"
+                                                       class="btn btn-danger btn-sm"
+                                                       data-bs-toggle="modal"
+                                                       data-bs-target="#eliminarCategoria"
+                                                       th:attr="data-id=${c.idCategoria}">
+                                                        Eliminar
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+
+                                    <div class="alert alert-info text-center" th:if="${categorias == null or categorias.empty}">
+                                        No hay categorías registradas.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="card text-center bg-success text-white mb-3">
+                                <div class="card-body">
+                                    <h3>Total Categorías</h3>
+                                    <h4 class="display-4">
+                                        <i class="fas fa-tags"></i> [[${totalCategorias}]]
+                                    </h4>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="toast-body">
-                        <p>[[${todoOk}]]</p>
-                        <div class="mt-2 pt-2 border-top text-center">
-                            <button type="button" class="btn btn-secondary btn-sm"
-                                    data-bs-dismiss="toast">[[#{accion.cerrar}]]</button>
+                </div>
+            </section>
+        </section>
+
+        <section th:fragment="editar">
+            <div class="container mt-5">
+                <div class="row">
+                    <div class="col-md-8 mx-auto">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4>Modificar Categoría</h4>
+                            </div>
+                            <div class="card-body">
+                                <form th:action="@{/categoria/guardar}" th:object="${categoria}" method="post" enctype="multipart/form-data" class="was-validated">
+                                    <input type="hidden" th:field="*{idCategoria}"/>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Descripción</label>
+                                        <input type="text" th:field="*{descripcion}" class="form-control" required="true"/>
+                                    </div>
+
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" th:field="*{activo}"/>
+                                        <label class="form-check-label">Activo</label>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Ruta de la imagen</label>
+                                        <input type="file" name="imagenFile" class="form-control"/>
+                                    </div>
+
+                                    <div class="mb-3" th:if="${categoria.rutaImagen != null and !categoria.rutaImagen.isEmpty()}">
+                                        <img th:src="@{${categoria.rutaImagen}}" alt="imagen de categoría" width="150"/>
+                                    </div>
+
+                                    <div class="d-grid gap-2 d-md-block">
+                                        <button type="submit" class="btn btn-primary">Guardar</button>
+                                        <a th:href="@{/categoria/listado}" class="btn btn-secondary">Regresar</a>
+                                    </div>
+                                </form>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
+
+        <section th:fragment="confirmarEliminar">
+            <div class="modal fade" id="eliminarCategoria" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <form th:action="@{/categoria/eliminar}" method="post">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Confirmar eliminación</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>¿Desea eliminar esta categoría?</p>
+                                <input type="hidden" name="idCategoria" id="idCategoriaEliminar"/>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" class="btn btn-danger">Eliminar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    const modalEliminar = document.getElementById('eliminarCategoria');
+                    if (modalEliminar) {
+                        modalEliminar.addEventListener('show.bs.modal', function (event) {
+                            const button = event.relatedTarget;
+                            const id = button.getAttribute('data-id');
+                            document.getElementById('idCategoriaEliminar').value = id;
+                        });
+                    }
+                });
+            </script>
+        </section>
+
     </body>
 </html>
